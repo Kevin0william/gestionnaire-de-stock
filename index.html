@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion Stock & Facturation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Système de Facturation - Gestion de Stock</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -11,172 +12,148 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #3b82f6;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #ea580c;
+            --neutral-50: #f9fafb;
+            --neutral-100: #f3f4f6;
+            --neutral-200: #e5e7eb;
+            --neutral-300: #d1d5db;
+            --neutral-600: #4b5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-100) 100%);
+            color: var(--neutral-900);
             min-height: 100vh;
-            padding: 24px;
+            overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1200px;
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
             margin: 0 auto;
+            padding: 0 1rem;
         }
 
-        h1 {
-            color: white;
-            text-align: center;
-            margin-bottom: 32px;
-            font-size: 2.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
         }
 
-        .dashboard {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 24px;
-            margin-bottom: 32px;
+        .company-name {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            flex: 1;
+            min-width: 200px;
         }
 
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.2s;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
-        }
-
-        .card h2 {
-            color: #667eea;
-            margin-bottom: 16px;
-            font-size: 1.5rem;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: border-color 0.3s;
-        }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px 24px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.3s;
-        }
-
-        button:hover {
+        .company-name span {
             opacity: 0.9;
+            font-size: 0.85rem;
+            display: block;
+            font-weight: 400;
         }
 
-        button:active {
-            transform: scale(0.98);
+        .nav-container {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 16px;
-        }
-
-        th {
-            background: #667eea;
+        .nav-btn {
+            padding: 0.6rem 1.2rem;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             color: white;
-            padding: 12px;
-            text-align: left;
-            font-weight: 600;
-        }
-
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        tr:hover {
-            background: #f5f5f5;
-        }
-
-        .action-btn {
-            padding: 6px 12px;
-            margin: 0 4px;
-            border-radius: 6px;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
             font-size: 0.875rem;
-            width: auto;
-            display: inline-block;
+            transition: all 0.3s ease;
+            white-space: nowrap;
         }
 
-        .delete-btn {
-            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
         }
 
-        .stat-card {
-            text-align: center;
+        /* ===== MODAL ENTREPRISE ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
         }
 
-        .stat-value {
-            font-size: 2.5rem;
-            font-weight: bold;
-            color: #667eea;
-            margin: 16px 0;
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
         }
 
-        .stat-label {
-            color: #666;
-            font-size: 1rem;
-        }
-
-        .alert {
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        .alert-success {
-            background: #c6f6d5;
-            color: #22543d;
-            border-left: 4px solid #38a169;
-        }
-
-        .alert-error {
-            background: #fed7d7;
-            color: #742a2a;
-            border-left: 4px solid #e53e3e;
-        }
-
-        @keyframes slideIn {
+        @keyframes fadeIn {
             from {
-                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
                 opacity: 0;
             }
             to {
@@ -185,313 +162,1723 @@
             }
         }
 
+        .modal-card h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.75rem;
+        }
+
+        .modal-card p {
+            color: var(--neutral-600);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--neutral-700);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--neutral-200);
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--primary-light);
+            background: rgba(37, 99, 235, 0.05);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* ===== ARTICLES GRID ===== */
+        .articles-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .article-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .article-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 1rem;
+            word-break: break-word;
+        }
+
+        .article-details {
+            display: grid;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--neutral-100);
+            font-size: 0.9rem;
+        }
+
+        .detail-label {
+            color: var(--neutral-600);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--neutral-900);
+            font-weight: 600;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 0.3rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .stock-badge.low {
+            background: rgba(234, 88, 12, 0.1);
+            color: var(--warning);
+        }
+
+        .stock-badge.normal {
+            background: rgba(22, 163, 74, 0.1);
+            color: var(--success);
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-danger {
+            flex: 1;
+            padding: 0.6rem;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 0.4rem;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            transform: scale(1.02);
+        }
+
+        /* ===== MODAL FORMULAIRE ===== */
+        .form-modal {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .form-modal h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .form-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border: none;
+            background: var(--neutral-100);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.2s ease;
+            color: var(--neutral-600);
+        }
+
+        .form-modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .form-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background: var(--neutral-200);
+            color: var(--neutral-900);
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.75rem;
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-300);
+        }
+
+        /* ===== TABLEAU DE FACTURATION ===== */
+        .invoice-items {
+            background: var(--neutral-50);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .invoice-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 0.4rem;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .invoice-item-details {
+            flex: 1;
+        }
+
+        .invoice-item-name {
+            font-weight: 600;
+            color: var(--neutral-900);
+        }
+
+        .invoice-item-price {
+            color: var(--neutral-600);
+            font-size: 0.85rem;
+        }
+
+        .invoice-item-remove {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.3rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .invoice-item-remove:hover {
+            background: #b91c1c;
+        }
+
+        .invoice-summary {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            color: white;
+            padding: 1.25rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+            padding-top: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        /* ===== BUTTONS GROUP ===== */
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .button-group.full {
+            grid-template-columns: 1fr;
+        }
+
+        /* ===== ALERT ===== */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease-out;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: rgba(22, 163, 74, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(234, 88, 12, 0.1);
+            color: var(--warning);
+            border-left: 4px solid var(--warning);
+        }
+
+        /* ===== EMPTY STATE ===== */
         .empty-state {
             text-align: center;
-            padding: 32px;
-            color: #666;
-            font-style: italic;
+            padding: 3rem 1rem;
+            color: var(--neutral-500);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            header {
+                padding: 0.75rem;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .company-name {
+                font-size: 1.35rem;
+            }
+
+            .nav-container {
+                width: 100%;
+                gap: 0.35rem;
+            }
+
+            .nav-btn {
+                flex: 1;
+                padding: 0.5rem 0.75rem;
+                font-size: 0.75rem;
+            }
+
+            main {
+                padding: 1.25rem 0.75rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1rem;
+            }
+
+            .article-card {
+                padding: 1.25rem;
+            }
+
+            .modal-card,
+            .form-modal {
+                padding: 1.5rem;
+                margin: 1rem;
+                border-radius: 0.75rem;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 0.65rem;
+                font-size: 16px;
+            }
+
+            .invoice-items {
+                max-height: 250px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .article-actions {
+                gap: 0.4rem;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .company-name {
+                font-size: 1.1rem;
+            }
+
+            .nav-btn {
+                padding: 0.4rem 0.5rem;
+                font-size: 0.65rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-card,
+            .form-modal {
+                padding: 1.25rem;
+                margin: 0.75rem;
+            }
+
+            .section-title {
+                font-size: 1.25rem;
+            }
+
+            .article-name {
+                font-size: 1rem;
+            }
+
+            .detail-row {
+                font-size: 0.85rem;
+            }
+
+            .invoice-items {
+                max-height: 200px;
+                padding: 0.75rem;
+            }
+
+            .invoice-item {
+                padding: 0.75rem;
+                margin-bottom: 0.5rem;
+            }
+        }
+
+        /* ===== SCROLLBAR PERSONNALISÉE ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--neutral-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neutral-300);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neutral-400);
+        }
+
+        /* ===== TABLEAU VÉRIFICATION ===== */
+        .verification-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .verification-table th {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .verification-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--neutral-200);
+            font-size: 0.9rem;
+        }
+
+        .verification-table tr:hover {
+            background: var(--neutral-50);
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-label {
+            color: var(--neutral-600);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            color: var(--neutral-600);
+            margin-top: 0.5rem;
+        }
+
+        .modal-overlay.center {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay .form-modal {
+            position: relative;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>📦 Gestion Stock & Facturation</h1>
-
-        <div id="alertContainer"></div>
-
-        <div class="dashboard">
-            <div class="card stat-card">
-                <h2>Total Produits</h2>
-                <div class="stat-value" id="totalProducts">0</div>
-                <div class="stat-label">en stock</div>
-            </div>
-
-            <div class="card stat-card">
-                <h2>Valeur Stock</h2>
-                <div class="stat-value" id="stockValue">0 €</div>
-                <div class="stat-label">total</div>
-            </div>
-
-            <div class="card stat-card">
-                <h2>Factures</h2>
-                <div class="stat-value" id="totalInvoices">0</div>
-                <div class="stat-label">émises</div>
-            </div>
-        </div>
-
-        <div class="dashboard">
-            <div class="card">
-                <h2>➕ Ajouter un Produit</h2>
-                <form id="productForm">
-                    <div class="form-group">
-                        <label for="productName">Nom du produit</label>
-                        <input type="text" id="productName" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="productPrice">Prix unitaire (€)</label>
-                        <input type="number" id="productPrice" step="0.01" min="0" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="productQuantity">Quantité</label>
-                        <input type="number" id="productQuantity" min="0" required>
-                    </div>
-                    <button type="submit">Ajouter le produit</button>
-                </form>
-            </div>
-
-            <div class="card">
-                <h2>🧾 Créer une Facture</h2>
-                <form id="invoiceForm">
-                    <div class="form-group">
-                        <label for="clientName">Nom du client</label>
-                        <input type="text" id="clientName" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="invoiceProduct">Produit</label>
-                        <select id="invoiceProduct" required>
-                            <option value="">Sélectionner un produit</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="invoiceQuantity">Quantité</label>
-                        <input type="number" id="invoiceQuantity" min="1" required>
-                    </div>
-                    <button type="submit">Créer la facture</button>
-                </form>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>📋 Liste des Produits</h2>
-            <table id="productsTable">
-                <thead>
-                    <tr>
-                        <th>Nom</th>
-                        <th>Prix unitaire</th>
-                        <th>Quantité</th>
-                        <th>Valeur totale</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="productsBody">
-                    <tr>
-                        <td colspan="5" class="empty-state">Aucun produit en stock</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2>📄 Historique des Factures</h2>
-            <table id="invoicesTable">
-                <thead>
-                    <tr>
-                        <th>N° Facture</th>
-                        <th>Client</th>
-                        <th>Produit</th>
-                        <th>Quantité</th>
-                        <th>Montant total</th>
-                        <th>Date</th>
-                    </tr>
-                </thead>
-                <tbody id="invoicesBody">
-                    <tr>
-                        <td colspan="6" class="empty-state">Aucune facture émise</td>
-                    </tr>
-                </tbody>
-            </table>
+    <!-- MODAL ENTREPRISE -->
+    <div id="companyModal" class="modal-overlay active">
+        <div class="modal-card">
+            <h2>Bienvenue</h2>
+            <p>Veuillez entrer le nom de votre entreprise pour commencer.</p>
+            <form id="companyForm">
+                <div class="form-group">
+                    <label for="companyInput">Nom de l'entreprise</label>
+                    <input type="text" id="companyInput" placeholder="Ex: Mon Entreprise SARL" required>
+                </div>
+                <button type="submit" class="btn-primary">Commencer</button>
+            </form>
         </div>
     </div>
 
+    <!-- MODAL PRINCIPAL POUR FORMULAIRES -->
+    <div id="mainModal" class="modal-overlay center">
+        <button class="form-modal-close" id="modalClose">✕</button>
+        <div id="modalContent"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-container">
+            <div class="header-top">
+                <div class="company-name">
+                    <span id="headerCompany">Gestion de Stock</span>
+                </div>
+                <div class="nav-container">
+                    <button class="nav-btn" data-action="articles">📦 Articles</button>
+                    <button class="nav-btn" data-action="arrival">📥 Arrivage</button>
+                    <button class="nav-btn" data-action="invoice">🧾 Facturation</button>
+                    <button class="nav-btn" data-action="return">🔄 Retour</button>
+                    <button class="nav-btn" data-action="verification">📋 Vérification</button>
+                    <button class="nav-btn" data-action="dashboard">📊 Tableau de Bord</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="mainContent">
+        <div id="alertContainer"></div>
+        <section class="articles-section">
+            <h2 class="section-title">📦 Articles en Stock</h2>
+            <button class="btn-primary" style="margin-bottom: 1.5rem; max-width: 300px;" id="addArticleBtn">➕ Créer un nouvel article</button>
+            <div id="articlesContainer" class="articles-grid"></div>
+        </section>
+    </main>
+
     <script>
-        class StockManager {
+        // ===== GESTIONNAIRE D'APPLICATION =====
+        class FacturationApp {
             constructor() {
-                this.products = this.loadFromStorage('products') || [];
-                this.invoices = this.loadFromStorage('invoices') || [];
-                this.invoiceCounter = this.loadFromStorage('invoiceCounter') || 1;
+                this.company = localStorage.getItem('company') || null;
+                this.articles = JSON.parse(localStorage.getItem('articles')) || [];
+                this.invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+                this.arrivals = JSON.parse(localStorage.getItem('arrivals')) || [];
+                this.returns = JSON.parse(localStorage.getItem('returns')) || [];
+                this.currentInvoice = [];
+                this.currentAction = 'articles';
+
                 this.init();
             }
 
             init() {
-                document.getElementById('productForm').addEventListener('submit', (e) => this.addProduct(e));
-                document.getElementById('invoiceForm').addEventListener('submit', (e) => this.createInvoice(e));
-                this.render();
-            }
-
-            loadFromStorage(key) {
-                try {
-                    const data = localStorage.getItem(key);
-                    return data ? JSON.parse(data) : null;
-                } catch (e) {
-                    return null;
+                if (!this.company) {
+                    this.setupCompanyModal();
+                } else {
+                    this.hideCompanyModal();
+                    this.setupEventListeners();
+                    this.renderArticles();
                 }
             }
 
-            saveToStorage(key, data) {
-                localStorage.setItem(key, JSON.stringify(data));
+            setupCompanyModal() {
+                document.getElementById('companyForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.company = document.getElementById('companyInput').value;
+                    localStorage.setItem('company', this.company);
+                    document.getElementById('headerCompany').textContent = this.company;
+                    this.hideCompanyModal();
+                    this.setupEventListeners();
+                    this.renderArticles();
+                });
+            }
+
+            hideCompanyModal() {
+                document.getElementById('companyModal').classList.remove('active');
+                document.getElementById('headerCompany').textContent = this.company;
+            }
+
+            setupEventListeners() {
+                // Navigation buttons
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.currentAction = e.target.dataset.action;
+                        this.handleNavigation(this.currentAction);
+                    });
+                });
+
+                // Modal close
+                document.getElementById('modalClose').addEventListener('click', () => {
+                    this.closeModal();
+                });
+
+                // Add article button
+                document.getElementById('addArticleBtn').addEventListener('click', () => {
+                    this.showArticleForm();
+                });
+
+                // Modal overlay close
+                document.getElementById('mainModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'mainModal') this.closeModal();
+                });
+            }
+
+            handleNavigation(action) {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`[data-action="${action}"]`).classList.add('active');
+
+                switch (action) {
+                    case 'articles':
+                        document.getElementById('mainModal').classList.remove('active');
+                        break;
+                    case 'arrival':
+                        this.showArrivalForm();
+                        break;
+                    case 'invoice':
+                        this.showInvoiceForm();
+                        break;
+                    case 'return':
+                        this.showReturnForm();
+                        break;
+                    case 'verification':
+                        this.showVerificationForm();
+                        break;
+                    case 'dashboard':
+                        this.showDashboard();
+                        break;
+                }
+            }
+
+            showArticleForm() {
+                const html = `
+                    <div class="form-modal">
+                        <h2>➕ Créer un nouvel article</h2>
+                        <form id="articleForm">
+                            <div class="form-group">
+                                <label for="articleName">Nom de l'article</label>
+                                <input type="text" id="articleName" placeholder="Ex: Stylo bleu" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="articlePurchasePrice">Prix d'achat (€)</label>
+                                <input type="number" id="articlePurchasePrice" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="articleSalePrice">Prix de vente (€)</label>
+                                <input type="number" id="articleSalePrice" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="articleStock">Quantité initiale</label>
+                                <input type="number" id="articleStock" placeholder="0" min="0" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Créer l'article</button>
+                        </form>
+                    </div>
+                `;
+                this.showModal(html);
+
+                document.getElementById('articleForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addArticle(
+                        document.getElementById('articleName').value,
+                        parseFloat(document.getElementById('articlePurchasePrice').value),
+                        parseFloat(document.getElementById('articleSalePrice').value),
+                        parseInt(document.getElementById('articleStock').value)
+                    );
+                });
+            }
+
+            addArticle(name, purchasePrice, salePrice, stock) {
+                const article = {
+                    id: Date.now(),
+                    name,
+                    purchasePrice,
+                    salePrice,
+                    stock,
+                    createdAt: new Date().toISOString()
+                };
+                this.articles.push(article);
+                this.saveArticles();
+                this.showAlert('Article créé avec succès!', 'success');
+                this.closeModal();
+                this.renderArticles();
+            }
+
+            deleteArticle(id) {
+                if (confirm('Êtes-vous sûr de vouloir supprimer cet article?')) {
+                    this.articles = this.articles.filter(a => a.id !== id);
+                    this.saveArticles();
+                    this.showAlert('Article supprimé', 'success');
+                    this.renderArticles();
+                }
+            }
+
+            renderArticles() {
+                const container = document.getElementById('articlesContainer');
+                if (this.articles.length === 0) {
+                    container.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 3rem 1rem;">
+                            <div class="empty-state-icon">📦</div>
+                            <p>Aucun article créé. Commencez par créer votre premier article.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.articles.map(article => `
+                    <div class="article-card">
+                        <div class="article-name">${this.escapeHtml(article.name)}</div>
+                        <div class="article-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Prix d'achat</span>
+                                <span class="detail-value">${article.purchasePrice.toFixed(2)} €</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Prix de vente</span>
+                                <span class="detail-value">${article.salePrice.toFixed(2)} €</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Stock</span>
+                                <span class="detail-value">
+                                    ${article.stock} unités
+                                    <span class="stock-badge ${article.stock < 5 ? 'low' : 'normal'}">${article.stock < 5 ? 'Faible' : 'Normal'}</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="article-actions">
+                            <button class="btn-danger" onclick="app.deleteArticle(${article.id})">🗑️ Supprimer</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            showArrivalForm() {
+                const html = `
+                    <div class="form-modal">
+                        <h2>📥 Enregistrer un arrivage</h2>
+                        <form id="arrivalForm">
+                            <div id="arrivalItems"></div>
+                            <button type="button" id="addArrivalItem" class="btn-secondary" style="margin-bottom: 1rem;">➕ Ajouter une ligne</button>
+                            <div style="background: var(--neutral-50); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <span style="color: var(--neutral-600);">Total achat:</span>
+                                    <span style="font-weight: 700; color: var(--primary);" id="arrivalTotal">0.00 €</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">Valider l'arrivage</button>
+                        </form>
+                    </div>
+                `;
+                this.showModal(html);
+                this.arrivalItems = [];
+                this.setupArrivalForm();
+            }
+
+            setupArrivalForm() {
+                const addItemBtn = document.getElementById('addArrivalItem');
+                addItemBtn.addEventListener('click', () => {
+                    this.arrivalItems.push({ articleId: '', quantity: 0 });
+                    this.renderArrivalItems();
+                });
+
+                this.renderArrivalItems();
+
+                document.getElementById('arrivalForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.validateAndSaveArrival();
+                });
+            }
+
+            renderArrivalItems() {
+                const container = document.getElementById('arrivalItems');
+                container.innerHTML = this.arrivalItems.map((item, index) => `
+                    <div style="background: white; padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.75rem; border: 1px solid var(--neutral-200);">
+                        <div class="form-group">
+                            <label>Article</label>
+                            <select class="arrival-article-select" data-index="${index}">
+                                <option value="">Sélectionner un article</option>
+                                ${this.articles.map(a => `<option value="${a.id}">${this.escapeHtml(a.name)} - ${a.purchasePrice.toFixed(2)} €</option>`).join('')}
+                            </select>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                            <div class="form-group">
+                                <label>Quantité</label>
+                                <input type="number" class="arrival-quantity" data-index="${index}" placeholder="0" min="0" value="${item.quantity}">
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: flex-end;">
+                                <button type="button" class="btn-danger" style="padding: 0.65rem 1rem; flex: 1;" onclick="app.removeArrivalItem(${index})">Supprimer</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.arrival-article-select').forEach(select => {
+                    const index = select.dataset.index;
+                    select.value = this.arrivalItems[index].articleId;
+                    select.addEventListener('change', (e) => {
+                        this.arrivalItems[index].articleId = parseInt(e.target.value);
+                        this.updateArrivalTotal();
+                    });
+                });
+
+                document.querySelectorAll('.arrival-quantity').forEach(input => {
+                    const index = input.dataset.index;
+                    input.addEventListener('change', (e) => {
+                        this.arrivalItems[index].quantity = parseInt(e.target.value) || 0;
+                        this.updateArrivalTotal();
+                    });
+                });
+
+                this.updateArrivalTotal();
+            }
+
+            updateArrivalTotal() {
+                let total = 0;
+                this.arrivalItems.forEach(item => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    if (article) {
+                        total += article.purchasePrice * item.quantity;
+                    }
+                });
+                document.getElementById('arrivalTotal').textContent = total.toFixed(2) + ' €';
+            }
+
+            removeArrivalItem(index) {
+                this.arrivalItems.splice(index, 1);
+                this.renderArrivalItems();
+            }
+
+            validateAndSaveArrival() {
+                const arrival = {
+                    id: Date.now(),
+                    date: new Date().toISOString(),
+                    items: this.arrivalItems.map(item => {
+                        const article = this.articles.find(a => a.id === item.articleId);
+                        return {
+                            articleId: item.articleId,
+                            articleName: article.name,
+                            quantity: item.quantity,
+                            purchasePrice: article.purchasePrice
+                        };
+                    }),
+                    total: this.arrivalItems.reduce((sum, item) => {
+                        const article = this.articles.find(a => a.id === item.articleId);
+                        return sum + (article ? article.purchasePrice * item.quantity : 0);
+                    }, 0)
+                };
+
+                this.arrivalItems.forEach(item => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    if (article) {
+                        article.stock += item.quantity;
+                    }
+                });
+
+                this.arrivals.push(arrival);
+                this.saveArticles();
+                localStorage.setItem('arrivals', JSON.stringify(this.arrivals));
+
+                this.showAlert('Arrivage enregistré et PDF généré!', 'success');
+                this.generateArrivalPDF(arrival);
+                this.closeModal();
+            }
+
+            generateArrivalPDF(arrival) {
+                const doc = new jspdf.jsPDF();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                let yPos = 20;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text(this.company, 20, yPos);
+                yPos += 10;
+
+                doc.setFontSize(12);
+                doc.text('FACTURE D\'ACHAT - ARRIVAGE', 20, yPos);
+                yPos += 8;
+
+                doc.setFontSize(10);
+                doc.setFont('Helvetica', 'normal');
+                doc.text(`Date: ${new Date(arrival.date).toLocaleDateString('fr-FR')}`, 20, yPos);
+                yPos += 5;
+                doc.text(`N° Arrivage: ${arrival.id}`, 20, yPos);
+                yPos += 10;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('ARTICLE', 20, yPos);
+                doc.text('QTE', 100, yPos);
+                doc.text('P.U.', 130, yPos);
+                doc.text('TOTAL', 160, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'normal');
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, yPos - 2, 190, yPos - 2);
+
+                arrival.items.forEach(item => {
+                    if (yPos > pageHeight - 30) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    const itemTotal = item.quantity * item.purchasePrice;
+                    doc.text(item.articleName, 20, yPos);
+                    doc.text(item.quantity.toString(), 105, yPos);
+                    doc.text(item.purchasePrice.toFixed(2) + ' €', 135, yPos);
+                    doc.text(itemTotal.toFixed(2) + ' €', 165, yPos);
+                    yPos += 7;
+                });
+
+                doc.line(20, yPos, 190, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('TOTAL ACHAT', 20, yPos);
+                doc.text(arrival.total.toFixed(2) + ' €', 165, yPos);
+
+                doc.save(`facture_achat_${arrival.id}.pdf`);
+            }
+
+            showInvoiceForm() {
+                const html = `
+                    <div class="form-modal">
+                        <h2>🧾 Créer une facture de vente</h2>
+                        <form id="invoiceForm">
+                            <div class="form-group">
+                                <label for="clientName">Nom du client</label>
+                                <input type="text" id="clientName" placeholder="Ex: Client SARL" required>
+                            </div>
+
+                            <div class="form-section">
+                                <h3 style="color: var(--primary); margin-bottom: 1rem; font-size: 1rem;">Articles de la facture</h3>
+                                <div id="invoiceItemsContainer"></div>
+                                <button type="button" id="addInvoiceItem" class="btn-secondary" style="margin-bottom: 1rem;">➕ Ajouter un article</button>
+                            </div>
+
+                            <div class="invoice-summary">
+                                <div class="summary-row">
+                                    <span>Sous-total:</span>
+                                    <span id="invoiceSubtotal">0.00 €</span>
+                                </div>
+                                <div class="summary-total">
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span>TOTAL:</span>
+                                        <span id="invoiceTotal">0.00 €</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary">✓ Valider et générer PDF</button>
+                        </form>
+                    </div>
+                `;
+                this.showModal(html);
+                this.invoiceItems = [];
+                this.setupInvoiceForm();
+            }
+
+            setupInvoiceForm() {
+                const addItemBtn = document.getElementById('addInvoiceItem');
+                addItemBtn.addEventListener('click', () => {
+                    this.invoiceItems.push({ articleId: '', quantity: 0 });
+                    this.renderInvoiceItems();
+                });
+
+                document.getElementById('invoiceForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveInvoice();
+                });
+
+                this.renderInvoiceItems();
+            }
+
+            renderInvoiceItems() {
+                const container = document.getElementById('invoiceItemsContainer');
+                container.innerHTML = this.invoiceItems.map((item, index) => `
+                    <div style="background: white; padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.75rem; border: 1px solid var(--neutral-200);">
+                        <div class="form-group">
+                            <label>Article</label>
+                            <select class="invoice-article-select" data-index="${index}">
+                                <option value="">Sélectionner un article</option>
+                                ${this.articles.filter(a => a.stock > 0).map(a => `<option value="${a.id}">${this.escapeHtml(a.name)} (Stock: ${a.stock})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                            <div class="form-group">
+                                <label>Quantité</label>
+                                <input type="number" class="invoice-quantity" data-index="${index}" placeholder="0" min="1" value="${item.quantity}">
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: flex-end;">
+                                <button type="button" class="btn-danger" style="padding: 0.65rem 1rem; flex: 1;" onclick="app.removeInvoiceItem(${index})">Supprimer</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.invoice-article-select').forEach(select => {
+                    const index = select.dataset.index;
+                    select.value = this.invoiceItems[index].articleId;
+                    select.addEventListener('change', (e) => {
+                        this.invoiceItems[index].articleId = parseInt(e.target.value);
+                        this.updateInvoiceTotal();
+                    });
+                });
+
+                document.querySelectorAll('.invoice-quantity').forEach(input => {
+                    const index = input.dataset.index;
+                    input.addEventListener('change', (e) => {
+                        this.invoiceItems[index].quantity = parseInt(e.target.value) || 0;
+                        this.updateInvoiceTotal();
+                    });
+                });
+
+                this.updateInvoiceTotal();
+            }
+
+            updateInvoiceTotal() {
+                let total = 0;
+                this.invoiceItems.forEach(item => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    if (article && item.quantity > 0) {
+                        total += article.salePrice * item.quantity;
+                    }
+                });
+                document.getElementById('invoiceSubtotal').textContent = total.toFixed(2) + ' €';
+                document.getElementById('invoiceTotal').textContent = total.toFixed(2) + ' €';
+            }
+
+            removeInvoiceItem(index) {
+                this.invoiceItems.splice(index, 1);
+                this.renderInvoiceItems();
+            }
+
+            saveInvoice() {
+                const clientName = document.getElementById('clientName').value;
+
+                let hasError = false;
+                this.invoiceItems.forEach(item => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    if (article && item.quantity > article.stock) {
+                        hasError = true;
+                    }
+                });
+
+                if (hasError) {
+                    this.showAlert('Stock insuffisant pour certains articles!', 'error');
+                    return;
+                }
+
+                const invoice = {
+                    id: Date.now(),
+                    clientName,
+                    date: new Date().toISOString(),
+                    items: this.invoiceItems.map(item => {
+                        const article = this.articles.find(a => a.id === item.articleId);
+                        return {
+                            articleId: item.articleId,
+                            articleName: article.name,
+                            quantity: item.quantity,
+                            salePrice: article.salePrice,
+                            total: article.salePrice * item.quantity
+                        };
+                    }),
+                    total: this.invoiceItems.reduce((sum, item) => {
+                        const article = this.articles.find(a => a.id === item.articleId);
+                        return sum + (article ? article.salePrice * item.quantity : 0);
+                    }, 0)
+                };
+
+                this.invoiceItems.forEach(item => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    if (article) {
+                        article.stock -= item.quantity;
+                    }
+                });
+
+                this.invoices.push(invoice);
+                this.saveArticles();
+                localStorage.setItem('invoices', JSON.stringify(this.invoices));
+
+                this.showAlert('Facture créée et PDF généré!', 'success');
+                this.generateInvoicePDF(invoice);
+                this.closeModal();
+            }
+
+            generateInvoicePDF(invoice) {
+                const doc = new jspdf.jsPDF();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                let yPos = 20;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text(this.company, 20, yPos);
+                yPos += 10;
+
+                doc.setFontSize(12);
+                doc.text('FACTURE DE VENTE', 20, yPos);
+                yPos += 8;
+
+                doc.setFontSize(10);
+                doc.setFont('Helvetica', 'normal');
+                doc.text(`Client: ${this.escapeHtml(invoice.clientName)}`, 20, yPos);
+                yPos += 5;
+                doc.text(`Date: ${new Date(invoice.date).toLocaleDateString('fr-FR')}`, 20, yPos);
+                yPos += 5;
+                doc.text(`N° Facture: ${invoice.id}`, 20, yPos);
+                yPos += 10;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('ARTICLE', 20, yPos);
+                doc.text('QTE', 100, yPos);
+                doc.text('P.U.', 130, yPos);
+                doc.text('TOTAL', 160, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'normal');
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, yPos - 2, 190, yPos - 2);
+
+                invoice.items.forEach(item => {
+                    if (yPos > pageHeight - 30) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    doc.text(item.articleName, 20, yPos);
+                    doc.text(item.quantity.toString(), 105, yPos);
+                    doc.text(item.salePrice.toFixed(2) + ' €', 135, yPos);
+                    doc.text(item.total.toFixed(2) + ' €', 165, yPos);
+                    yPos += 7;
+                });
+
+                doc.line(20, yPos, 190, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('MONTANT TOTAL', 20, yPos);
+                doc.text(invoice.total.toFixed(2) + ' €', 165, yPos);
+
+                doc.save(`facture_vente_${invoice.id}.pdf`);
+            }
+
+            showReturnForm() {
+                const html = `
+                    <div class="form-modal">
+                        <h2>🔄 Enregistrer un retour</h2>
+                        <form id="returnForm">
+                            <div id="returnItemsContainer"></div>
+                            <button type="button" id="addReturnItem" class="btn-secondary" style="margin-bottom: 1rem;">➕ Ajouter une ligne</button>
+                            <div style="background: var(--neutral-50); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <span style="color: var(--neutral-600);">Total remis en stock:</span>
+                                    <span style="font-weight: 700; color: var(--primary);" id="returnTotal">0.00 €</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">Valider le retour</button>
+                        </form>
+                    </div>
+                `;
+                this.showModal(html);
+                this.returnItems = [];
+                this.setupReturnForm();
+            }
+
+            setupReturnForm() {
+                const addItemBtn = document.getElementById('addReturnItem');
+                addItemBtn.addEventListener('click', () => {
+                    this.returnItems.push({ articleId: '', quantityBefore: 0, quantityReturned: 0 });
+                    this.renderReturnItems();
+                });
+
+                document.getElementById('returnForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveReturn();
+                });
+
+                this.renderReturnItems();
+            }
+
+            renderReturnItems() {
+                const container = document.getElementById('returnItemsContainer');
+                container.innerHTML = this.returnItems.map((item, index) => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    return `
+                    <div style="background: white; padding: 1rem; border-radius: 0.5rem; margin-bottom: 0.75rem; border: 1px solid var(--neutral-200);">
+                        <div class="form-group">
+                            <label>Article</label>
+                            <select class="return-article-select" data-index="${index}">
+                                <option value="">Sélectionner un article</option>
+                                ${this.articles.map(a => `<option value="${a.id}">${this.escapeHtml(a.name)} (Stock: ${a.stock})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+                            <div class="form-group">
+                                <label>Stock avant retour</label>
+                                <input type="number" disabled value="${article ? article.stock : 0}" style="background: var(--neutral-100);">
+                            </div>
+                            <div class="form-group">
+                                <label>Quantité retournée</label>
+                                <input type="number" class="return-quantity" data-index="${index}" placeholder="0" min="0" value="${item.quantityReturned}">
+                            </div>
+                        </div>
+                        ${article ? `<div style="padding: 0.75rem; background: var(--success); color: white; border-radius: 0.4rem; margin-bottom: 0.75rem; font-size: 0.9rem; font-weight: 600;">Stock après retour: ${article.stock + item.quantityReturned}</div>` : ''}
+                        <button type="button" class="btn-danger" style="width: 100%; padding: 0.65rem;" onclick="app.removeReturnItem(${index})">Supprimer cette ligne</button>
+                    </div>
+                `;
+                }).join('');
+
+                document.querySelectorAll('.return-article-select').forEach(select => {
+                    const index = select.dataset.index;
+                    select.value = this.returnItems[index].articleId;
+                    select.addEventListener('change', (e) => {
+                        const articleId = parseInt(e.target.value);
+                        this.returnItems[index].articleId = articleId;
+                        const article = this.articles.find(a => a.id === articleId);
+                        if (article) {
+                            this.returnItems[index].quantityBefore = article.stock;
+                        }
+                        this.updateReturnTotal();
+                        this.renderReturnItems();
+                    });
+                });
+
+                document.querySelectorAll('.return-quantity').forEach(input => {
+                    const index = input.dataset.index;
+                    input.addEventListener('change', (e) => {
+                        this.returnItems[index].quantityReturned = parseInt(e.target.value) || 0;
+                        this.updateReturnTotal();
+                        this.renderReturnItems();
+                    });
+                });
+
+                this.updateReturnTotal();
+            }
+
+            updateReturnTotal() {
+                let total = 0;
+                this.returnItems.forEach(item => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    if (article) {
+                        total += article.salePrice * item.quantityReturned;
+                    }
+                });
+                document.getElementById('returnTotal').textContent = total.toFixed(2) + ' €';
+            }
+
+            removeReturnItem(index) {
+                this.returnItems.splice(index, 1);
+                this.renderReturnItems();
+            }
+
+            saveReturn() {
+                const returnRecord = {
+                    id: Date.now(),
+                    date: new Date().toISOString(),
+                    items: this.returnItems.map(item => {
+                        const article = this.articles.find(a => a.id === item.articleId);
+                        return {
+                            articleId: item.articleId,
+                            articleName: article.name,
+                            quantityBefore: article.stock,
+                            quantityReturned: item.quantityReturned,
+                            quantityAfter: article.stock + item.quantityReturned,
+                            salePrice: article.salePrice
+                        };
+                    }),
+                    totalValue: this.returnItems.reduce((sum, item) => {
+                        const article = this.articles.find(a => a.id === item.articleId);
+                        return sum + (article ? article.salePrice * item.quantityReturned : 0);
+                    }, 0)
+                };
+
+                this.returnItems.forEach(item => {
+                    const article = this.articles.find(a => a.id === item.articleId);
+                    if (article) {
+                        article.stock += item.quantityReturned;
+                    }
+                });
+
+                this.returns.push(returnRecord);
+                this.saveArticles();
+                localStorage.setItem('returns', JSON.stringify(this.returns));
+
+                this.showAlert('Retour enregistré et PDF généré!', 'success');
+                this.generateReturnPDF(returnRecord);
+                this.closeModal();
+            }
+
+            generateReturnPDF(returnRecord) {
+                const doc = new jspdf.jsPDF();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                let yPos = 20;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text(this.company, 20, yPos);
+                yPos += 10;
+
+                doc.setFontSize(12);
+                doc.text('FACTURE DE RETOUR', 20, yPos);
+                yPos += 8;
+
+                doc.setFontSize(10);
+                doc.setFont('Helvetica', 'normal');
+                doc.text(`Date: ${new Date(returnRecord.date).toLocaleDateString('fr-FR')}`, 20, yPos);
+                yPos += 5;
+                doc.text(`N° Retour: ${returnRecord.id}`, 20, yPos);
+                yPos += 10;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('ARTICLE', 20, yPos);
+                doc.text('AVANT', 90, yPos);
+                doc.text('RETOUR', 125, yPos);
+                doc.text('APRES', 155, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'normal');
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, yPos - 2, 190, yPos - 2);
+
+                returnRecord.items.forEach(item => {
+                    if (yPos > pageHeight - 30) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    doc.text(item.articleName, 20, yPos);
+                    doc.text(item.quantityBefore.toString(), 95, yPos);
+                    doc.text(item.quantityReturned.toString(), 130, yPos);
+                    doc.text(item.quantityAfter.toString(), 160, yPos);
+                    yPos += 7;
+                });
+
+                doc.line(20, yPos, 190, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('TOTAL RETOUR', 20, yPos);
+                doc.text(returnRecord.totalValue.toFixed(2) + ' €', 165, yPos);
+
+                doc.save(`facture_retour_${returnRecord.id}.pdf`);
+            }
+
+            showVerificationForm() {
+                const html = `
+                    <div class="form-modal" style="max-width: 900px;">
+                        <h2>📋 Vérification de Stock</h2>
+                        <button type="button" class="btn-primary" id="generateStockPDF" style="margin-bottom: 1rem;">📄 Générer PDF de vérification</button>
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            <table class="verification-table">
+                                <thead>
+                                    <tr>
+                                        <th>Article</th>
+                                        <th>Stock</th>
+                                        <th>P. Achat</th>
+                                        <th>P. Vente</th>
+                                        <th>Valeur Stock</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${this.articles.map(article => `
+                                        <tr>
+                                            <td>${this.escapeHtml(article.name)}</td>
+                                            <td>${article.stock}</td>
+                                            <td>${article.purchasePrice.toFixed(2)} €</td>
+                                            <td>${article.salePrice.toFixed(2)} €</td>
+                                            <td>${(article.stock * article.salePrice).toFixed(2)} €</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                this.showModal(html);
+                document.getElementById('generateStockPDF').addEventListener('click', () => {
+                    this.generateVerificationPDF();
+                });
+            }
+
+            generateVerificationPDF() {
+                const doc = new jspdf.jsPDF();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                let yPos = 20;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text(this.company, 20, yPos);
+                yPos += 10;
+
+                doc.setFontSize(12);
+                doc.text('VÉRIFICATION DE STOCK', 20, yPos);
+                yPos += 8;
+
+                doc.setFontSize(10);
+                doc.setFont('Helvetica', 'normal');
+                doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, yPos);
+                yPos += 10;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('ARTICLE', 20, yPos);
+                doc.text('STOCK', 80, yPos);
+                doc.text('P.U. VENTE', 120, yPos);
+                doc.text('VAL. STOCK', 160, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'normal');
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, yPos - 2, 190, yPos - 2);
+
+                let totalValue = 0;
+                this.articles.forEach(article => {
+                    if (yPos > pageHeight - 30) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    const value = article.stock * article.salePrice;
+                    totalValue += value;
+
+                    doc.text(article.name, 20, yPos);
+                    doc.text(article.stock.toString(), 85, yPos);
+                    doc.text(article.salePrice.toFixed(2) + ' €', 125, yPos);
+                    doc.text(value.toFixed(2) + ' €', 165, yPos);
+                    yPos += 7;
+                });
+
+                doc.line(20, yPos, 190, yPos);
+                yPos += 8;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('VALEUR TOTALE STOCK', 20, yPos);
+                doc.text(totalValue.toFixed(2) + ' €', 165, yPos);
+
+                doc.save(`verification_stock_${Date.now()}.pdf`);
+                this.showAlert('PDF de vérification généré!', 'success');
+            }
+
+            showDashboard() {
+                const now = new Date();
+                const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+                const recentInvoices = this.invoices.filter(inv => new Date(inv.date) >= thirtyDaysAgo);
+                const recentArrivals = this.arrivals.filter(arr => new Date(arr.date) >= thirtyDaysAgo);
+
+                const totalRevenue = recentInvoices.reduce((sum, inv) => sum + inv.total, 0);
+                const totalCost = recentArrivals.reduce((sum, arr) => sum + arr.total, 0);
+                const profit = totalRevenue - totalCost;
+
+                const totalStockValue = this.articles.reduce((sum, art) => sum + (art.stock * art.salePrice), 0);
+
+                const html = `
+                    <div class="form-modal" style="max-width: 700px;">
+                        <h2>📊 Tableau de Bord</h2>
+                        <p style="color: var(--neutral-600); margin-bottom: 1.5rem; font-size: 0.9rem;">Données des 30 derniers jours</p>
+
+                        <div class="dashboard-grid" style="margin-bottom: 2rem;">
+                            <div class="stat-card">
+                                <div class="stat-label">Chiffre d'affaires</div>
+                                <div class="stat-value">${totalRevenue.toFixed(2)} €</div>
+                                <div class="stat-change">Depuis 30 jours</div>
+                            </div>
+                            <div class="stat-card warning">
+                                <div class="stat-label">Coût d'achat</div>
+                                <div class="stat-value">${totalCost.toFixed(2)} €</div>
+                                <div class="stat-change">Depuis 30 jours</div>
+                            </div>
+                            <div class="stat-card success">
+                                <div class="stat-label">Bénéfice</div>
+                                <div class="stat-value">${profit.toFixed(2)} €</div>
+                                <div class="stat-change">${profit > 0 ? '+' : ''}${((profit / (totalCost || 1)) * 100).toFixed(1)}%</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Valeur Stock</div>
+                                <div class="stat-value">${totalStockValue.toFixed(2)} €</div>
+                                <div class="stat-change">${this.articles.reduce((sum, a) => sum + a.stock, 0)} articles</div>
+                            </div>
+                        </div>
+
+                        <div style="background: var(--neutral-50); padding: 1.5rem; border-radius: 0.75rem;">
+                            <h3 style="color: var(--neutral-900); margin-bottom: 1rem; font-weight: 600;">Activité récente</h3>
+                            <p style="color: var(--neutral-600); margin-bottom: 0.5rem;">Factures de vente: <strong>${recentInvoices.length}</strong></p>
+                            <p style="color: var(--neutral-600); margin-bottom: 0.5rem;">Arrivages: <strong>${recentArrivals.length}</strong></p>
+                            <p style="color: var(--neutral-600);">Retours: <strong>${this.returns.filter(ret => new Date(ret.date) >= thirtyDaysAgo).length}</strong></p>
+                        </div>
+
+                        <button type="button" class="btn-primary" id="generateDashboardPDF" style="margin-top: 1.5rem;">📄 Générer rapport PDF</button>
+                    </div>
+                `;
+                this.showModal(html);
+
+                document.getElementById('generateDashboardPDF').addEventListener('click', () => {
+                    this.generateDashboardPDF(totalRevenue, totalCost, profit, totalStockValue);
+                });
+            }
+
+            generateDashboardPDF(revenue, cost, profit, stockValue) {
+                const doc = new jspdf.jsPDF();
+                let yPos = 20;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text(this.company, 20, yPos);
+                yPos += 10;
+
+                doc.setFontSize(12);
+                doc.text('RAPPORT TABLEAU DE BORD', 20, yPos);
+                yPos += 8;
+
+                doc.setFontSize(10);
+                doc.setFont('Helvetica', 'normal');
+                doc.text(`Date: ${new Date().toLocaleDateString('fr-FR')}`, 20, yPos);
+                doc.text(`Période: 30 derniers jours`, 20, yPos + 5);
+                yPos += 15;
+
+                doc.setFont('Helvetica', 'bold');
+                doc.text('STATISTIQUES', 20, yPos);
+                yPos += 8;
+
+                const stats = [
+                    { label: 'Chiffre d\'affaires:', value: revenue.toFixed(2) + ' €' },
+                    { label: 'Coût d\'achat:', value: cost.toFixed(2) + ' €' },
+                    { label: 'Bénéfice:', value: profit.toFixed(2) + ' €' },
+                    { label: 'Valeur stock:', value: stockValue.toFixed(2) + ' €' }
+                ];
+
+                doc.setFont('Helvetica', 'normal');
+                stats.forEach(stat => {
+                    doc.text(stat.label, 30, yPos);
+                    doc.text(stat.value, 140, yPos);
+                    yPos += 8;
+                });
+
+                doc.save(`rapport_tableau_bord_${Date.now()}.pdf`);
+                this.showAlert('Rapport PDF généré!', 'success');
             }
 
             showAlert(message, type = 'success') {
-                const alertContainer = document.getElementById('alertContainer');
+                const container = document.getElementById('alertContainer');
                 const alert = document.createElement('div');
                 alert.className = `alert alert-${type}`;
                 alert.textContent = message;
-                alertContainer.appendChild(alert);
+                container.appendChild(alert);
 
                 setTimeout(() => {
                     alert.remove();
                 }, 3000);
             }
 
-            addProduct(e) {
-                e.preventDefault();
-
-                const name = document.getElementById('productName').value;
-                const price = parseFloat(document.getElementById('productPrice').value);
-                const quantity = parseInt(document.getElementById('productQuantity').value);
-
-                const product = {
-                    id: Date.now(),
-                    name,
-                    price,
-                    quantity
-                };
-
-                this.products.push(product);
-                this.saveToStorage('products', this.products);
-                this.showAlert(`Produit "${name}" ajouté avec succès !`);
-
-                e.target.reset();
-                this.render();
+            showModal(html) {
+                const modal = document.getElementById('mainModal');
+                const content = document.getElementById('modalContent');
+                content.innerHTML = html;
+                modal.classList.add('active');
             }
 
-            deleteProduct(id) {
-                const product = this.products.find(p => p.id === id);
-                if (confirm(`Êtes-vous sûr de vouloir supprimer "${product.name}" ?`)) {
-                    this.products = this.products.filter(p => p.id !== id);
-                    this.saveToStorage('products', this.products);
-                    this.showAlert(`Produit supprimé avec succès !`);
-                    this.render();
-                }
+            closeModal() {
+                document.getElementById('mainModal').classList.remove('active');
             }
 
-            createInvoice(e) {
-                e.preventDefault();
-
-                const clientName = document.getElementById('clientName').value;
-                const productId = parseInt(document.getElementById('invoiceProduct').value);
-                const quantity = parseInt(document.getElementById('invoiceQuantity').value);
-
-                const product = this.products.find(p => p.id === productId);
-
-                if (!product) {
-                    this.showAlert('Produit non trouvé !', 'error');
-                    return;
-                }
-
-                if (product.quantity < quantity) {
-                    this.showAlert(`Stock insuffisant ! Disponible: ${product.quantity}`, 'error');
-                    return;
-                }
-
-                const invoice = {
-                    id: this.invoiceCounter++,
-                    clientName,
-                    productName: product.name,
-                    quantity,
-                    unitPrice: product.price,
-                    total: product.price * quantity,
-                    date: new Date().toLocaleString('fr-FR')
-                };
-
-                product.quantity -= quantity;
-
-                this.invoices.push(invoice);
-                this.saveToStorage('products', this.products);
-                this.saveToStorage('invoices', this.invoices);
-                this.saveToStorage('invoiceCounter', this.invoiceCounter);
-
-                this.showAlert(`Facture N°${invoice.id} créée pour ${clientName} !`);
-
-                e.target.reset();
-                this.render();
+            saveArticles() {
+                localStorage.setItem('articles', JSON.stringify(this.articles));
             }
 
-            updateStats() {
-                const totalProducts = this.products.reduce((sum, p) => sum + p.quantity, 0);
-                const stockValue = this.products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
-                const totalInvoices = this.invoices.length;
-
-                document.getElementById('totalProducts').textContent = totalProducts;
-                document.getElementById('stockValue').textContent = `${stockValue.toFixed(2)} €`;
-                document.getElementById('totalInvoices').textContent = totalInvoices;
-            }
-
-            renderProducts() {
-                const tbody = document.getElementById('productsBody');
-
-                if (this.products.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Aucun produit en stock</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = this.products.map(product => `
-                    <tr>
-                        <td>${product.name}</td>
-                        <td>${product.price.toFixed(2)} €</td>
-                        <td>${product.quantity}</td>
-                        <td>${(product.price * product.quantity).toFixed(2)} €</td>
-                        <td>
-                            <button class="action-btn delete-btn" onclick="app.deleteProduct(${product.id})">
-                                Supprimer
-                            </button>
-                        </td>
-                    </tr>
-                `).join('');
-            }
-
-            renderInvoices() {
-                const tbody = document.getElementById('invoicesBody');
-
-                if (this.invoices.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Aucune facture émise</td></tr>';
-                    return;
-                }
-
-                tbody.innerHTML = this.invoices.slice().reverse().map(invoice => `
-                    <tr>
-                        <td>#${invoice.id}</td>
-                        <td>${invoice.clientName}</td>
-                        <td>${invoice.productName}</td>
-                        <td>${invoice.quantity}</td>
-                        <td>${invoice.total.toFixed(2)} €</td>
-                        <td>${invoice.date}</td>
-                    </tr>
-                `).join('');
-            }
-
-            renderProductSelect() {
-                const select = document.getElementById('invoiceProduct');
-                const currentValue = select.value;
-
-                select.innerHTML = '<option value="">Sélectionner un produit</option>' +
-                    this.products
-                        .filter(p => p.quantity > 0)
-                        .map(p => `<option value="${p.id}">${p.name} (Stock: ${p.quantity})</option>`)
-                        .join('');
-
-                select.value = currentValue;
-            }
-
-            render() {
-                this.updateStats();
-                this.renderProducts();
-                this.renderInvoices();
-                this.renderProductSelect();
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
             }
         }
 
-        const app = new StockManager();
+        // Initialiser l'application
+        const app = new FacturationApp();
     </script>
 </body>
 </html>
